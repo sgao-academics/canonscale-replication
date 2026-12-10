@@ -1,0 +1,64 @@
+{
+ "trrust_tf_total": 795,
+ "panels": {
+  "BRCA": {
+   "100": {
+    "n_genes": 100,
+    "n_samples": 1218,
+    "n_tf": 3,
+    "tf_fraction_pct": 3.0,
+    "tf_symbols": [
+     "ASCL1",
+     "HOXB13",
+     "NKX2-2"
+    ]
+   },
+   "200": {
+    "n_genes": 200,
+    "n_samples": 1218,
+    "n_tf": 11,
+    "tf_fraction_pct": 5.5,
+    "tf_symbols": [
+     "ASCL1",
+     "GATA4",
+     "GATA5",
+     "HOXB13",
+     "NKX2-2",
+     "NKX2-5",
+     "SOX10",
+     "SOX2",
+     "TLX1",
+     "ZIC1",
+     "ZIC2"
+    ]
+   }
+  },
+  "BLCA": {
+   "100": {
+    "n_genes": 100,
+    "n_samples": 426,
+    "n_tf": 2,
+    "tf_fraction_pct": 2.0,
+    "tf_symbols": [
+     "CDX2",
+     "NR1H4"
+    ]
+   },
+   "200": {
+    "n_genes": 200,
+    "n_samples": 426,
+    "n_tf": 7,
+    "tf_fraction_pct": 3.5,
+    "tf_symbols": [
+     "CDX2",
+     "EN1",
+     "EVX1",
+     "FOXE1",
+     "HNF1B",
+     "NR1H4",
+     "PDX1"
+    ]
+   }
+  }
+ }
+}

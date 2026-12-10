@@ -25,7 +25,7 @@ Correspondence: gaoshuaidong@stu.cqifs.edu.cn
    construction: the median agreement then becomes 0.980 (NOTEARS) and 1.000
    (CAGate), and the worst repaired cohort (0.840) is still better than the best
    unrepaired one (0.463) — the two groups separate in 33 of 33 cohorts. The map
-   is exact to 3.5 × 10⁻¹⁶ in double precision.
+   is exact to 5 × 10⁻¹⁶ across all 33 cohorts in double precision.
 
 3. **The cluster gate is a negative result, with a mechanism.** A cluster-aware
    gate added to stabilise the solver produced no edge-level gain. It cannot:
@@ -70,6 +70,7 @@ src/
   probe_*.py            one question each; each writes one file in results/
   eval_gate.py          edge-level validation against STRING
   gen_figs.py           Figures 1 and 2
+  gen_pan_stats.py      emits generated/pan_stats.tex: every macro the paper uses
   fetch_tcga.py         downloads the 33 TCGA matrices
   fetch_validation.py   downloads STRING v12.0 and TRRUST
   cagate.py, notears_linear.py, notears_utils.py
@@ -109,6 +110,7 @@ to support a claim of its own (4 of the BLCA gold edges, 0 of BRCA).
 | `python run_all.py stage1` | dimension study, BLCA and LUAD at d = 150–300 | ~3 h |
 | `python run_all.py full` | the 33-cohort sweep, 8 worker processes | ~6 h |
 | `python run_all.py figures` | redraw Figures 1 and 2 | seconds |
+| `python src/gen_pan_stats.py` | rebuild every macro the manuscript uses | seconds |
 
 The full sweep is 33 cohorts × 4 arms × 4 scales = 528 solves; one NOTEARS fit
 at d = 100 takes several minutes and one CAGate fit about a third of that, so
@@ -139,6 +141,9 @@ of the selected set; and log1p was applied by some scripts and not others.
 | Exactness, 3.5 × 10⁻¹⁶ | `probe_numeric_exact.py` |
 | Pairs the ℓ1 unit decides | `probe_corrband.py` |
 | Why W = 0 is infeasible | `probe_deathline.py` |
+| Gate value distribution, Section 3.6 | `probe_gate_diag.py` |
+| Transcription factors per panel, Section 3.7 | `probe_panel_tf.py` |
+| Every numeric macro in the manuscript | `gen_pan_stats.py` → `generated/pan_stats.tex` |
 
 ## What is deliberately not here
 

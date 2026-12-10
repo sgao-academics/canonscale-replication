@@ -21,3 +21,4 @@ results/stage1.log
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+generated/
