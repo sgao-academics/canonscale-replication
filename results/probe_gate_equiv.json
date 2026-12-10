@@ -1,0 +1,18 @@
+{
+ "n": 426,
+ "d": 100,
+ "cagate_gated": {
+  "edges_0.3": 41,
+  "gate_mean": 0.49983
+ },
+ "notears_l1": {
+  "lambda1": 0.1,
+  "edges_0.3": 53,
+  "jac_vs_gated": 0.4242
+ },
+ "notears_l2x": {
+  "lambda1": 0.2,
+  "edges_0.3": 46,
+  "jac_vs_gated": 0.5818
+ }
+}
