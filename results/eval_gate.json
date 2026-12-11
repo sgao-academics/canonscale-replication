@@ -16,7 +16,7 @@
     "trrust_hits": 0,
     "secs": 502.4
    },
-   "cagate_si_nogate": {
+   "gated_si_nogate": {
     "edges_at_0.3": 53,
     "k": 80,
     "string_hits": 21,
@@ -26,7 +26,7 @@
     "trrust_hits": 0,
     "secs": 135.2
    },
-   "cagate_si_gate": {
+   "gated_si_gate": {
     "edges_at_0.3": 41,
     "k": 80,
     "string_hits": 22,
@@ -55,7 +55,7 @@
     "trrust_hits": 0,
     "secs": 306.0
    },
-   "cagate_si_nogate": {
+   "gated_si_nogate": {
     "edges_at_0.3": 25,
     "k": 80,
     "string_hits": 4,
@@ -65,7 +65,7 @@
     "trrust_hits": 0,
     "secs": 113.8
    },
-   "cagate_si_gate": {
+   "gated_si_gate": {
     "edges_at_0.3": 23,
     "k": 80,
     "string_hits": 4,

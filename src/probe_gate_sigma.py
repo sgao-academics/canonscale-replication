@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 from dataio import load_matrix                     # noqa: E402
-from solvers import run_cagate                     # noqa: E402
+from solvers import run_gated                     # noqa: E402
 
 sys.path.insert(0, HERE)
 from paths import RESULTS                           # noqa: E402
@@ -42,13 +42,13 @@ def main():
     X, genes = load_matrix('BLCA', 100)
     cid = KMeans(n_clusters=5, random_state=0, n_init=10).fit_predict(X)
 
-    r = run_cagate(X, cid=cid, l1=0.1, use_gate=True)
+    r = run_gated(X, cid=cid, l1=0.1, use_gate=True)
     W = np.asarray(r['W'], dtype=float).copy()
     np.fill_diagonal(W, 0.0)
 
     # per-sample residual energy, exactly as the solver forms it:
     #   res = (R ** 2).mean(axis=1)   -- mean over genes, NOT sum
-    # (cagate.py:112).  Using the sum inflates every sigma by d and with it
+    # (gated.py:112).  Using the sum inflates every sigma by d and with it
     # the gate argument, so the normalisation has to match the solver.
     Rres = X - X @ W
     energy = (Rres ** 2).mean(axis=1)

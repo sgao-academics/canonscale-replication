@@ -15,7 +15,7 @@ Correspondence: gaoshuaidong@stu.cqifs.edu.cn
    panel by a constant — a change of unit carrying no biological information —
    changes the recovered graph in all 33 TCGA cohorts. The median Jaccard
    agreement between the graph at the recorded scale and at ten times that scale
-   is 0.080 (NOTEARS) and 0.075 (CAGate); the median number of edges goes from
+   is 0.080 (NOTEARS) and 0.075 (the gated arm); the median number of edges goes from
    52 to 281, a factor of 5.0, reaching 40.5 in the worst cohort.
 
 2. **The cause is algebraic, and the repair is two lines.** The squared-residual
@@ -23,7 +23,7 @@ Correspondence: gaoshuaidong@stu.cqifs.edu.cn
    rescale divides the effective penalty by c². Solving in a canonical scale and
    mapping coefficients back to raw units makes the estimator equivariant by
    construction: the median agreement then becomes 0.980 (NOTEARS) and 1.000
-   (CAGate), and the worst repaired cohort (0.840) is still better than the best
+   (the gated arm), and the worst repaired cohort (0.840) is still better than the best
    unrepaired one (0.463) — the two groups separate in 33 of 33 cohorts. The map
    is exact to 5 × 10⁻¹⁶ across all 33 cohorts in double precision.
 
@@ -54,6 +54,15 @@ This recomputes every number quoted above from the committed files in
 ending with `N checks, 0 failed`. It does not need the expression matrices and
 takes a few seconds.
 
+## Integrity check
+
+`SHA256SUMS.txt` holds the SHA-256 of every file in the repository except itself.
+The list is computed over the bytes git stores, and `.gitattributes` pins text
+files to LF so a checkout reproduces those bytes on any platform:
+
+    sha256sum -c SHA256SUMS.txt      # coreutils
+    shasum -a 256 -c SHA256SUMS.txt  # macOS
+
 ## Layout
 
 ```
@@ -61,7 +70,7 @@ run_all.py              entry point (verify / probes / stage1 / full / figures)
 src/
   paths.py              the only place the directory layout is defined
   dataio.py             loads one cohort: log1p, finite filter, top-d by variance, z-score
-  solvers.py            NOTEARS and CAGate behind one residual convention R = X - XW
+  solvers.py            NOTEARS and the gated arm behind one residual convention R = X - XW
   si.py                 the scale-invariant wrappers (Proposition 2)
   gold.py               STRING and TRRUST edge sets, plus a degree-matched null
   run_scale_full.py     constants, and the serial version of the sweep
@@ -73,7 +82,7 @@ src/
   gen_pan_stats.py      emits generated/pan_stats.tex: every macro the paper uses
   fetch_tcga.py         downloads the 33 TCGA matrices
   fetch_validation.py   downloads STRING v12.0 and TRRUST
-  cagate.py, notears_linear.py, notears_utils.py
+  gated.py, notears_linear.py, notears_utils.py
                         the solvers themselves, unmodified
 results/                one JSON per script; these are the numbers in the paper
 ```
@@ -90,7 +99,7 @@ python src/fetch_validation.py      # STRING v12.0 and TRRUST, ~164 MB
 
 `fetch_tcga.py` pulls `HiSeqV2` from the UCSC Xena TCGA hub
 (`https://tcga.xenahubs.net/download/TCGA.<COHORT>.sampleMap/HiSeqV2.gz`) and
-writes `data/TCGA_<COHORT>_HiSeqV2.tsv`. Set `CAGATE_DATA` to read the
+writes `data/TCGA_<COHORT>_HiSeqV2.tsv`. Set `GATED_DATA` to read the
 matrices from somewhere else.
 
 Two facts about the STRING files are worth stating because both are easy to get
@@ -113,7 +122,7 @@ to support a claim of its own (4 of the BLCA gold edges, 0 of BRCA).
 | `python src/gen_pan_stats.py` | rebuild every macro the manuscript uses | seconds |
 
 The full sweep is 33 cohorts × 4 arms × 4 scales = 528 solves; one NOTEARS fit
-at d = 100 takes several minutes and one CAGate fit about a third of that, so
+at d = 100 takes several minutes and one gated-arm fit about a third of that, so
 serial execution is roughly two days. `run_scale_par.py` fans cohorts out over
 worker processes, each pinned to a single BLAS thread (`SCALE_WORKERS`, default
 8), and writes one part file per cohort so an interrupted run resumes where it

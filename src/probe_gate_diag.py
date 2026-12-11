@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 from dataio import load_matrix                     # noqa: E402
-from solvers import run_cagate                     # noqa: E402
+from solvers import run_gated                     # noqa: E402
 
 from paths import RESULTS                            # noqa: E402
 OUT = os.path.join(RESULTS, 'probe_gate_diag.json')
@@ -33,7 +33,7 @@ def main():
         cid = KMeans(n_clusters=5, random_state=0, n_init=10).fit_predict(X)
         rec = {'n': int(X.shape[0]), 'd': d}
         for tag, use in [('nogate', False), ('gate', True)]:
-            r = run_cagate(X, cid=cid, l1=0.1, use_gate=use)
+            r = run_gated(X, cid=cid, l1=0.1, use_gate=use)
             W = np.abs(r['W']).copy()
             np.fill_diagonal(W, 0.0)
             g = np.asarray(r['gates'], dtype=float)

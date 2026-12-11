@@ -12,8 +12,8 @@ A scale-equivariant estimator must return the same support / same ranking.
 Four arms:
     notears      official NOTEARS on the raw input
     notears_si   official NOTEARS inside the canonical-scale wrapper
-    cagate       CAGate on the raw input
-    cagate_si    CAGate inside the canonical-scale wrapper
+    gated       gated on the raw input
+    gated_si    gated inside the canonical-scale wrapper
 
 Metrics per (cancer, arm), all taken against that arm's own c=1 run:
     n@0.3      number of edges at the fixed absolute threshold 0.3
@@ -32,8 +32,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from dataio import load_matrix, DATA                        # noqa: E402
-from solvers import run_notears, run_cagate                 # noqa: E402
-from si import run_notears_si, run_cagate_si                # noqa: E402
+from solvers import run_notears, run_gated                 # noqa: E402
+from si import run_notears_si, run_gated_si                # noqa: E402
 
 sys.path.insert(0, HERE)
 from paths import RESULTS                           # noqa: E402
@@ -102,8 +102,8 @@ def main():
         arms = [
             ('notears', lambda X: run_notears(X, l1=0.1, max_iter=100)),
             ('notears_si', lambda X: run_notears_si(X, l1=0.1, max_iter=100)),
-            ('cagate', lambda X: run_cagate(X, cid=None, l1=0.1)['W']),
-            ('cagate_si', lambda X: run_cagate_si(X, cid=None, l1=0.1)['W']),
+            ('gated', lambda X: run_gated(X, cid=None, l1=0.1)['W']),
+            ('gated_si', lambda X: run_gated_si(X, cid=None, l1=0.1)['W']),
         ]
         base_A = {}
         for arm, fn in arms:
@@ -149,7 +149,7 @@ def summarise(res):
     print('\n' + '=' * 78)
     print('SUMMARY  33-cancer scale sweep, d=%d, threshold %.1f' % (D, FIXED))
     print('=' * 78)
-    for arm in ['notears', 'notears_si', 'cagate', 'cagate_si']:
+    for arm in ['notears', 'notears_si', 'gated', 'gated_si']:
         rows = [v[arm] for v in res.values() if isinstance(v, dict) and arm in v]
         if not rows:
             continue

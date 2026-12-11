@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """STAGE 1 — Does the NOTEARS "death line" survive an official re-run?
 
-For each (cancer, d): run OFFICIAL NOTEARS and CAGate on the identical matrix,
+For each (cancer, d): run OFFICIAL NOTEARS and gated on the identical matrix,
 save W (npz) + edge counts at 8 thresholds + acyclicity residual h.
 
 This decides whether the paper's core motivating phenomenon is real.
@@ -14,7 +14,7 @@ from sklearn.cluster import KMeans
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from solvers import run_notears, run_cagate, edge_counts
+from solvers import run_notears, run_gated, edge_counts
 
 sys.path.insert(0, HERE)
 from paths import DATA, RESULTS                          # noqa: E402
@@ -75,13 +75,13 @@ def main():
                 % (cn, d, X.shape[0], rec['notears']['counts'], time.time() - t))
             np.savez_compressed(os.path.join(WDIR, key + '_notears.npz'), W=Wn.astype(np.float32))
             t = time.time()
-            rc = run_cagate(X, cid=cid, l1=0.1)
-            rec['cagate'] = {'counts': edge_counts(rc['W']), 'h': rc['h'],
+            rc = run_gated(X, cid=cid, l1=0.1)
+            rec['gated'] = {'counts': edge_counts(rc['W']), 'h': rc['h'],
                              'gate_mean': rc['gate_mean'], 'secs': round(time.time() - t, 1)}
-            log('  %-5s d=%-3d n=%-4d CAGate  %s h=%.1e gate=%.3f (%.0fs)'
-                % (cn, d, X.shape[0], rec['cagate']['counts'], rc['h'],
+            log('  %-5s d=%-3d n=%-4d gated  %s h=%.1e gate=%.3f (%.0fs)'
+                % (cn, d, X.shape[0], rec['gated']['counts'], rc['h'],
                    rc['gate_mean'], time.time() - t))
-            np.savez_compressed(os.path.join(WDIR, key + '_cagate.npz'), W=rc['W'].astype(np.float32))
+            np.savez_compressed(os.path.join(WDIR, key + '_gated.npz'), W=rc['W'].astype(np.float32))
             ck[key] = rec
             json.dump(ck, open(CKPT, 'w', encoding='utf-8'), indent=1)
     log('STAGE1 DONE')

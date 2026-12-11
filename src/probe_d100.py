@@ -14,7 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from dataio import load_matrix                              # noqa: E402
-from solvers import run_notears, run_cagate, edge_counts     # noqa: E402
+from solvers import run_notears, run_gated, edge_counts     # noqa: E402
 
 sys.path.insert(0, HERE)
 from paths import RESULTS                           # noqa: E402
@@ -37,12 +37,12 @@ def main():
         print('  NOTEARS', cn, '(%.0fs)' % (time.time() - t), flush=True)
 
         t = time.time()
-        rc = run_cagate(X, cid=None, l1=0.1)
+        rc = run_gated(X, cid=None, l1=0.1)
         cc = edge_counts(rc['W'])
-        print('  CAGate ', cc, 'h=%.1e gate=%.3f (%.0fs)'
+        print('  gated ', cc, 'h=%.1e gate=%.3f (%.0fs)'
               % (rc['h'], rc['gate_mean'], time.time() - t), flush=True)
 
-        res[key] = {'n': int(X.shape[0]), 'notears': cn, 'cagate': cc,
+        res[key] = {'n': int(X.shape[0]), 'notears': cn, 'gated': cc,
                     'delta_1e-6': cc['1e-06'] - cn['1e-06'],
                     'delta_0.3': cc['0.3'] - cn['0.3'],
                     'h': rc['h'], 'gate_mean': rc['gate_mean']}

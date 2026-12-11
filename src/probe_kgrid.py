@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 from dataio import load_matrix                     # noqa: E402
-from solvers import run_cagate                     # noqa: E402
+from solvers import run_gated                     # noqa: E402
 
 sys.path.insert(0, HERE)
 from paths import RESULTS                           # noqa: E402
@@ -37,7 +37,7 @@ def main():
     for k in range(2, 9):
         t0 = time.time()
         cid = KMeans(n_clusters=k, random_state=0, n_init=10).fit_predict(X)
-        r = run_cagate(X, cid=cid, l1=0.1, use_gate=True)
+        r = run_gated(X, cid=cid, l1=0.1, use_gate=True)
         W = np.abs(np.asarray(r['W'], dtype=float)).copy()
         np.fill_diagonal(W, 0.0)
         g = np.asarray(r['gates'], dtype=float)

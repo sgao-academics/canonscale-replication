@@ -34,8 +34,8 @@ W_FULL = 174.0 * MM          # double-column canvas
 ARMS = [
     ('notears',    'NOTEARS, as published',      PAL['orchid'], 'o', '-'),
     ('notears_si', 'NOTEARS, canonical scale',   PAL['mist'],   'o', '-'),
-    ('cagate',     'CAGate, as published',       PAL['moss'],   's', '-'),
-    ('cagate_si',  'CAGate, canonical scale',    PAL['indigo'], 's', '--'),
+    ('gated',     'gated, as published',       PAL['moss'],   's', '-'),
+    ('gated_si',  'gated, canonical scale',    PAL['indigo'], 's', '--'),
 ]
 SCALES = ['1', '2', '5', '10']
 XSC = np.array([1.0, 2.0, 5.0, 10.0])
@@ -85,7 +85,7 @@ def fig1():
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel('rescaling factor $c$')
     ax.set_ylabel('edges  ($|W|>0.3$)')
-    ax.set_ylim(0, max(blca['notears']['n03']['10'], blca['cagate']['n03']['10']) * 1.18)
+    ax.set_ylim(0, max(blca['notears']['n03']['10'], blca['gated']['n03']['10']) * 1.18)
     ax.set_title('BLCA, $d=100$', fontsize=8, color=INK, pad=4)
     tidy(ax, grid='y')
     ax.annotate('%d$\\to$%d' % (blca['notears']['n03']['1'], blca['notears']['n03']['10']),
@@ -143,28 +143,28 @@ def fig1():
     for d in ds:
         if d == 100:
             r = {'0.3': d100['notears']['0.3'], '1e-6': d100['notears']['1e-06'],
-                 'c0.3': d100['cagate']['0.3'], 'c1e-6': d100['cagate']['1e-06']}
+                 'c0.3': d100['gated']['0.3'], 'c1e-6': d100['gated']['1e-06']}
         else:
             k = stage.get('BLCA_d%d' % d)
             if not k:
                 raise SystemExit('BLCA_d%d missing from stage1_ckpt.json' % d)
             r = {'0.3': k['notears']['counts']['0.3'],
                  '1e-6': k['notears']['counts']['1e-06'],
-                 'c0.3': k['cagate']['counts']['0.3'],
-                 'c1e-6': k['cagate']['counts']['1e-06']}
+                 'c0.3': k['gated']['counts']['0.3'],
+                 'c1e-6': k['gated']['counts']['1e-06']}
         series.append(r)
     ax.plot(ds, [r['1e-6'] for r in series], marker='o', ms=4.2, lw=1.3,
             color=PAL['lilac'], mfc='white', mec=PAL['lilac'], mew=1.1,
             ls='--', label='NOTEARS, $10^{-6}$', zorder=3)
     ax.plot(ds, [r['c1e-6'] for r in series], marker='s', ms=4.0, lw=1.3,
             color=PAL['lilac'], mfc=PAL['lilac'], mec='white', mew=0.7,
-            ls='--', label='CAGate, $10^{-6}$', zorder=3)
+            ls='--', label='gated, $10^{-6}$', zorder=3)
     ax.plot(ds, [r['0.3'] for r in series], marker='o', ms=4.2, lw=1.5,
             color=PAL['orchid'], mfc=PAL['orchid'], mec='white', mew=0.7,
             label='NOTEARS, $0.3$', zorder=4)
     ax.plot(ds, [r['c0.3'] for r in series], marker='s', ms=4.0, lw=1.3,
             color=PAL['moss'], mfc=PAL['moss'], mec='white', mew=0.7,
-            label='CAGate, $0.3$', zorder=4)
+            label='gated, $0.3$', zorder=4)
     ax.set_yscale('log')
     ax.set_xticks(ds)
     ax.set_xlabel('panel dimension $d$')
@@ -233,7 +233,7 @@ def fig2():
     ax.set_xlim(-0.7, 3.7)
     ax.text(0.5, -0.135, 'NOTEARS', transform=ax.get_xaxis_transform(),
             ha='center', va='top', fontsize=7.5, color=INK)
-    ax.text(2.5, -0.135, 'CAGate', transform=ax.get_xaxis_transform(),
+    ax.text(2.5, -0.135, 'gated', transform=ax.get_xaxis_transform(),
             ha='center', va='top', fontsize=7.5, color=INK)
     tidy(ax, grid='y')
 

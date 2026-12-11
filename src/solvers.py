@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Uniform wrappers around the OFFICIAL implementations + CAGate.
+"""Uniform wrappers around the OFFICIAL implementations + gated.
 
 Every solver returns  W (float64 [d,d])  using the SAME residual convention
 R = X - X W  (NOTEARS convention), so edge counts and orientations are
@@ -29,11 +29,11 @@ def run_notears(X, l1=0.1, max_iter=100, w_threshold=0.0):
     return np.asarray(W, dtype=float)
 
 
-# ── CAGate: paper's own solver (L-BFGS-B + augmented Lagrangian + gate) ─────
-def run_cagate(X, cid=None, l1=0.1, gate_alpha=0.5, normalize=False, use_gate=True):
+# ── gated: paper's own solver (L-BFGS-B + augmented Lagrangian + gate) ─────
+def run_gated(X, cid=None, l1=0.1, gate_alpha=0.5, normalize=False, use_gate=True):
     sys.path.insert(0, HERE)
-    from cagate import solve_cagate_lbfgsb
-    r = solve_cagate_lbfgsb(X, cid=cid, use_gate=use_gate, l1=l1,
+    from gated import solve_gated_lbfgsb
+    r = solve_gated_lbfgsb(X, cid=cid, use_gate=use_gate, l1=l1,
                             gate_alpha=gate_alpha, w_threshold=0.0)
     W = np.asarray(r['W'], dtype=float)
     g = np.asarray(r['gates'], dtype=float)

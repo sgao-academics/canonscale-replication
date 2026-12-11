@@ -26,7 +26,7 @@ import os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from solvers import run_notears, run_cagate          # noqa: E402
+from solvers import run_notears, run_gated          # noqa: E402
 
 
 def _stats(X):
@@ -48,10 +48,10 @@ def run_notears_si(X, l1=0.1, max_iter=100, **kw):
     return _unscale(Ws, sd)
 
 
-def run_cagate_si(X, cid=None, l1=0.1, **kw):
+def run_gated_si(X, cid=None, l1=0.1, **kw):
     mu, sd = _stats(X)
     Xs = (X - mu) / sd
-    r = run_cagate(Xs, cid=cid, l1=l1, **kw)
+    r = run_gated(Xs, cid=cid, l1=l1, **kw)
     out = dict(r)
     out['W'] = _unscale(np.asarray(r['W'], dtype=float), sd)
     out['W_std'] = np.asarray(r['W'], dtype=float)

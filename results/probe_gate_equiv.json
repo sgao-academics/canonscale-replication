@@ -1,7 +1,7 @@
 {
  "n": 426,
  "d": 100,
- "cagate_gated": {
+ "gated_gated": {
   "edges_0.3": 41,
   "gate_mean": 0.49983
  },

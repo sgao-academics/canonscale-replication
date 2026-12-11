@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Parallel driver for the 33-cancer scale sweep.
 
-One NOTEARS solve at d=100 takes ~8 min and one CAGate solve ~2.5 min, so the
+One NOTEARS solve at d=100 takes ~8 min and one gated solve ~2.5 min, so the
 16 solves per cancer cost ~84 min; serial over 33 cancers is ~46 h. This driver
 fans cancers out over N worker processes instead. Each worker writes its own
 part file, so there is no shared-writer race and any subset can be resumed.
@@ -31,8 +31,8 @@ def one_cancer(cancer):
     import numpy as np
     import run_scale_full as R
     from dataio import load_matrix
-    from solvers import run_notears, run_cagate
-    from si import run_notears_si, run_cagate_si
+    from solvers import run_notears, run_gated
+    from si import run_notears_si, run_gated_si
 
     t0 = time.time()
     part = os.path.join(PARTS, '%s.json' % cancer)
@@ -44,8 +44,8 @@ def one_cancer(cancer):
     arms = [
         ('notears', lambda X: run_notears(X, l1=0.1, max_iter=100)),
         ('notears_si', lambda X: run_notears_si(X, l1=0.1, max_iter=100)),
-        ('cagate', lambda X: run_cagate(X, cid=None, l1=0.1)['W']),
-        ('cagate_si', lambda X: run_cagate_si(X, cid=None, l1=0.1)['W']),
+        ('gated', lambda X: run_gated(X, cid=None, l1=0.1)['W']),
+        ('gated_si', lambda X: run_gated_si(X, cid=None, l1=0.1)['W']),
     ]
     base = {}
     for arm, fn in arms:

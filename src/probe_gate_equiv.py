@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 from dataio import load_matrix            # noqa: E402
-from solvers import run_notears, run_cagate   # noqa: E402
+from solvers import run_notears, run_gated   # noqa: E402
 
 sys.path.insert(0, HERE)
 from paths import RESULTS                           # noqa: E402
@@ -47,11 +47,11 @@ def main():
     rec = {'n': int(X.shape[0]), 'd': 100}
 
     t = time.time()
-    g = run_cagate(X, cid=cid, l1=L1, use_gate=True)
+    g = run_gated(X, cid=cid, l1=L1, use_gate=True)
     Sg, Ag = sup(g['W'])
-    rec['cagate_gated'] = {'edges_0.3': int(Sg.sum()),
+    rec['gated_gated'] = {'edges_0.3': int(Sg.sum()),
                            'gate_mean': round(float(np.asarray(g['gates']).mean()), 5)}
-    print('cagate gated           edges@0.3 = %-4d (%.0fs)' % (Sg.sum(), time.time() - t),
+    print('gated gated           edges@0.3 = %-4d (%.0fs)' % (Sg.sum(), time.time() - t),
           flush=True)
 
     for mult, tag in ((1.0, 'notears_l1'), (2.0, 'notears_l2x')):

@@ -1,6 +1,6 @@
 """
 ═══════════════════════════════════════════════════════════════════════
-CAGate solver: cluster-aware gated differentiable causal discovery.
+gated solver: cluster-aware gated differentiable causal discovery.
 
 The estimator combines three ingredients:
 
@@ -57,10 +57,10 @@ def h_dag(W):
 
 
 # ─────────────────────────────────────────────────────────────────────
-#  Corrected CAGate:  L-BFGS-B + correct orientation + cluster gate
+#  Corrected gated:  L-BFGS-B + correct orientation + cluster gate
 # ─────────────────────────────────────────────────────────────────────
 
-def solve_cagate_lbfgsb(X, cid=None, l1=0.1, gate_alpha=0.5,
+def solve_gated_lbfgsb(X, cid=None, l1=0.1, gate_alpha=0.5,
                         max_outer=100, h_tol=1e-8, rho_max=1e16,
                         w_threshold=0.3, use_gate=True,
                         max_inner=20, maxiter=1000, verbose=False,

@@ -1,5 +1,5 @@
 # Enough to run every script here. There is no deep-learning dependency: the
-# NOTEARS and CAGate solvers are plain NumPy plus scipy.optimize, and the
+# NOTEARS and gated solvers are plain NumPy plus scipy.optimize, and the
 # Spearman correlation used in the sweep is implemented in run_scale_full.py.
 #
 # Tested with Python 3.12.13, numpy 2.4.3, pandas 2.3.3, scikit-learn 1.8.0,

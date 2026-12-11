@@ -1,0 +1,4 @@
+# Stored and checked out with the same bytes, so SHA256SUMS.txt verifies on
+# any platform. Without this, core.autocrlf rewrites every text file on a
+# Windows checkout and the hashes no longer match.
+* text=auto eol=lf

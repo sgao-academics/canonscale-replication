@@ -132,7 +132,7 @@ def verify():
 
     c.eq('cohorts', len(good), EXPECT['cohorts'])
     jn10, jnf = col('notears', 'jac03', '10'), col('notears_si', 'jac03', '10')
-    jc10, jcf = col('cagate', 'jac03', '10'), col('cagate_si', 'jac03', '10')
+    jc10, jcf = col('gated', 'jac03', '10'), col('gated_si', 'jac03', '10')
     rn10, rnf = col('notears', 'rho', '10'), col('notears_si', 'rho', '10')
     e1, e10 = col('notears', 'n03', '1'), col('notears', 'n03', '10')
     ratio = [b / a for a, b in zip(e1, e10) if a and b]
@@ -141,8 +141,8 @@ def verify():
     c.eq('min J(c=10), NOTEARS', min(jn10), EXPECT['note_jac10_min'])
     c.eq('max J(c=10), NOTEARS', max(jn10), EXPECT['note_jac10_max'])
     c.eq('median J(c=10), canonical', med(jnf), EXPECT['note_fix_med'])
-    c.eq('median J(c=10), CAGate', med(jc10), EXPECT['cag_jac10_med'])
-    c.eq('median J(c=10), CAGate canon.', med(jcf), EXPECT['cag_fix_med'])
+    c.eq('median J(c=10), gated', med(jc10), EXPECT['cag_jac10_med'])
+    c.eq('median J(c=10), gated canon.', med(jcf), EXPECT['cag_fix_med'])
     c.eq('median rho(c=10), NOTEARS', med(rn10), EXPECT['note_rho10_med'])
     c.eq('median rho(c=10), canonical', med(rnf), EXPECT['note_rho_fix_med'])
     c.eq('median edges at c=1', med(e1), EXPECT['edges_c1_med'])
@@ -186,7 +186,7 @@ def verify():
 
     ge = load('probe_gate_equiv.json')
     if ge:
-        na = ge['cagate_gated']['edges_0.3']
+        na = ge['gated_gated']['edges_0.3']
         sh2 = _shared(ge['notears_l2x']['jac_vs_gated'], na,
                       ge['notears_l2x']['edges_0.3'])
         sh1 = _shared(ge['notears_l1']['jac_vs_gated'], na,
@@ -216,7 +216,7 @@ def verify():
     ne = load('probe_numeric_exact.json')
     if ne:
         vals = [float(v['c10']) for v in ne.values() if 'c10' in v]
-        c.eq('configurations checked', len(vals), 4)
+        c.eq('configurations checked', len(vals), 33)
         c.le('worst relative deviation', max(vals), 1e-15)
 
     # ── edge-level validation at d=100 (Table 2) ───────────────────────────
@@ -230,20 +230,20 @@ def verify():
             c.eq('gold edges, TRRUST', b['gold_trrust'], 4)
             c.eq('edges, NOTEARS canonical',
                  arms['notears_si']['edges_at_0.3'], 53)
-            c.eq('edges, CAGate canonical, no gate',
-                 arms['cagate_si_nogate']['edges_at_0.3'], 53)
-            c.eq('edges, CAGate canonical, gate',
-                 arms['cagate_si_gate']['edges_at_0.3'], 41)
+            c.eq('edges, gated canonical, no gate',
+                 arms['gated_si_nogate']['edges_at_0.3'], 53)
+            c.eq('edges, gated canonical, gate',
+                 arms['gated_si_gate']['edges_at_0.3'], 41)
             c.eq('STRING hits, NOTEARS canonical',
                  arms['notears_si']['string_hits'], 21)
-            c.eq('STRING hits, CAGate, no gate',
-                 arms['cagate_si_nogate']['string_hits'], 21)
-            c.eq('STRING hits, CAGate, gate',
-                 arms['cagate_si_gate']['string_hits'], 22)
+            c.eq('STRING hits, gated, no gate',
+                 arms['gated_si_nogate']['string_hits'], 21)
+            c.eq('STRING hits, gated, gate',
+                 arms['gated_si_gate']['string_hits'], 22)
             # the gate returns one more hit out of 97; that is not a gain
             c.le('gate adds at most one hit',
-                 arms['cagate_si_gate']['string_hits']
-                 - arms['cagate_si_nogate']['string_hits'], 1)
+                 arms['gated_si_gate']['string_hits']
+                 - arms['gated_si_nogate']['string_hits'], 1)
 
     print('\n' + '-' * 74)
     print('%d checks, %d failed' % (c.n, c.bad))

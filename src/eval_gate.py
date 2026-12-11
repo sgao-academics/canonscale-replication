@@ -4,8 +4,8 @@ once scale invariance is enforced?
 
 Arms (all scale-invariant, all identical matrix):
   notears_si       official NOTEARS solved in canonical scale
-  cagate_si_nogate same solver, gate disabled
-  cagate_si_gate   same solver, cluster gate on
+  gated_si_nogate same solver, gate disabled
+  gated_si_gate   same solver, cluster gate on
 
 Everything is compared at the SAME number of edges k, so "more edges" cannot
 masquerade as "better edges". Two gold standards:
@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 from dataio import load_matrix                                    # noqa: E402
-from si import run_notears_si, run_cagate_si                       # noqa: E402
+from si import run_notears_si, run_gated_si                       # noqa: E402
 import gold                                                       # noqa: E402
 
 sys.path.insert(0, HERE)
@@ -34,10 +34,10 @@ K_EDGES = 80
 def run_arm(arm, X, cid):
     if arm == 'notears_si':
         return run_notears_si(X, l1=0.1)
-    if arm == 'cagate_si_nogate':
-        return run_cagate_si(X, cid=cid, l1=0.1, use_gate=False)['W']
-    if arm == 'cagate_si_gate':
-        return run_cagate_si(X, cid=cid, l1=0.1, use_gate=True)['W']
+    if arm == 'gated_si_nogate':
+        return run_gated_si(X, cid=cid, l1=0.1, use_gate=False)['W']
+    if arm == 'gated_si_gate':
+        return run_gated_si(X, cid=cid, l1=0.1, use_gate=True)['W']
     raise ValueError(arm)
 
 
@@ -63,7 +63,7 @@ def main():
         rec = {'n': int(X.shape[0]), 'd': d, 'k': K_EDGES,
                'gold_string': len(G_str), 'gold_trrust': len(G_trr), 'arms': {}}
 
-        for arm in ['notears_si', 'cagate_si_nogate', 'cagate_si_gate']:
+        for arm in ['notears_si', 'gated_si_nogate', 'gated_si_gate']:
             t = time.time()
             W = run_arm(arm, X, cid)
             S = gold.support(W, k=K_EDGES)
