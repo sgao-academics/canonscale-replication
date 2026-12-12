@@ -25,7 +25,7 @@ Correspondence: gaoshuaidong@stu.cqifs.edu.cn
    construction: the median agreement then becomes 0.980 (NOTEARS) and 1.000
    (the gated arm), and the worst repaired cohort (0.840) is still better than the best
    unrepaired one (0.463) — the two groups separate in 33 of 33 cohorts. The map
-   is exact to 5 × 10⁻¹⁶ across all 33 cohorts in double precision.
+   is exact to 4.9 × 10⁻¹⁶ across all 33 cohorts in double precision.
 
 3. **The cluster gate is a negative result, with a mechanism.** A cluster-aware
    gate added to stabilise the solver produced no edge-level gain. It cannot:
@@ -39,6 +39,16 @@ Correspondence: gaoshuaidong@stu.cqifs.edu.cn
    correlation of 0.916–0.997, so W = 0 cannot be optimal at λ₁ = 0.1 and
    *W = 0 is never reached*. Counting edges above 10⁻⁶ therefore counts
    numerical residue. Edge counts in this package are reported at |W| > 0.3.
+
+5. **What the gate does is the penalty, measured cohort by cohort.** Against the
+   same solver with the gate switched off, the gate lowers the |W| > 0.3 count
+   in 24 of 24 cohorts, by a median of 9 edges, while the reference-pair count
+   at matched density rises in 12, is unchanged in 9 and falls in 3, by a median
+   of half a pair and by as many as 5. That is the signature of a sparser fit,
+   not of a better one. The ungated fit at the penalty the mean gate implies,
+   λ₁/ḡ ≈ 2λ₁, is the arm it reproduces: at k = 20 the gate is ahead in 7
+   cohorts, behind in 11 and level in 6 (p = 0.48). Tables S18 and S19,
+   `results/paired_arms.json`.
 
 ---
 
@@ -77,6 +87,7 @@ src/
   run_scale_par.py      the swept driver, one part file per cohort
   run_stage1.py         the dimension study (d = 150, 200, 300)
   probe_*.py            one question each; each writes one file in results/
+  probe_paired_arms.py  Tables S18 and S19: gate on, gate off, doubled penalty
   eval_gate.py          edge-level validation against STRING
   gen_figs.py           Figures 1 and 2
   gen_pan_stats.py      emits generated/pan_stats.tex: every macro the paper uses
@@ -85,6 +96,7 @@ src/
   gated.py, notears_linear.py, notears_utils.py
                         the solvers themselves, unmodified
 results/                one JSON per script; these are the numbers in the paper
+  paired_arms.json      the four paired fits, keyed by cohort (Tables S18, S19)
 ```
 
 ## Data
@@ -118,6 +130,7 @@ to support a claim of its own (4 of the BLCA gold edges, 0 of BRCA).
 | `python run_all.py probes` | re-run the seven diagnostics | ~30 min |
 | `python run_all.py stage1` | dimension study, BLCA and LUAD at d = 150–300 | ~3 h |
 | `python run_all.py full` | the 33-cohort sweep, 8 worker processes | ~6 h |
+| `python run_all.py paired` | Tables S18/S19 arms, 24 cohorts × 6 fits | ~4 h |
 | `python run_all.py figures` | redraw Figures 1 and 2 | seconds |
 | `python src/gen_pan_stats.py` | rebuild every macro the manuscript uses | seconds |
 
@@ -146,8 +159,9 @@ of the selected set; and log1p was applied by some scripts and not others.
 | Gate bound, Eq. 4 | `probe_gate_sigma.py` |
 | Penalty equivalence (78% vs 68%) | `probe_gate_equiv.py` |
 | Table S5, cluster count | `probe_kgrid.py` |
+| Tables S18, S19, gate against the penalty | `probe_paired_arms.py` → `results/paired_arms.json` |
 | Canonical-scale wrapper | `si.py` |
-| Exactness, 3.5 × 10⁻¹⁶ | `probe_numeric_exact.py` |
+| Exactness, 4.9 × 10⁻¹⁶ | `probe_numeric_exact.py` |
 | Pairs the ℓ1 unit decides | `probe_corrband.py` |
 | Why W = 0 is infeasible | `probe_deathline.py` |
 | Gate value distribution, Section 3.6 | `probe_gate_diag.py` |

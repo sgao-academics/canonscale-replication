@@ -17,24 +17,25 @@ and reports the threshold lambda1 below which NOTEARS is forced to be non-empty.
 """
 import os, sys, json
 import numpy as np
-import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from paths import DATA, RESULTS                          # noqa: E402
+from dataio import load_matrix                           # noqa: E402
 CANCERS = ['ACC', 'BLCA', 'BRCA', 'CHOL', 'COAD', 'GBM', 'KIRC', 'LIHC',
            'LUAD', 'LUSC', 'OV', 'PRAD', 'SKCM', 'THCA', 'UCEC']
 DS = [100, 150, 200, 300]
 
 
 def load(cancer, d):
-    df = pd.read_csv(os.path.join(DATA, 'TCGA_%s_HiSeqV2.tsv' % cancer), sep='\t', index_col=0)
-    data = df.values.astype(np.float64)
-    keep = np.isfinite(data).all(axis=1)
-    data = data[keep]
-    top = np.argsort(data.var(axis=1))[-d:]
-    X = data[top, :].T
-    X = (X - X.mean(0)) / np.clip(X.std(0), 1e-6, None)
+    """The panel exactly as every other script builds it.
+
+    This used to carry a private loader that skipped the log1p step, so the
+    correlations here were computed on a different matrix from the ones in
+    probe_maxcorr.py and in Table 1.  It also returned an empty list, and wrote
+    an empty results file, when the matrices were absent.
+    """
+    X, _ = load_matrix(cancer, d)
     return X
 
 
@@ -61,6 +62,10 @@ def main():
             print('%-6s %4d %5d %8.3f %8d %8d' % (cn, n, d, r['max_abs_corr'],
                                                   r['n_gt_010'], r['n_gt_030']))
 
+    if not rows:
+        sys.exit('no cohort measured: no expression matrices in %s.  A results '
+                 'file written from an empty run would claim the table below is '
+                 'empty for a reason other than missing input.' % DATA)
     json.dump(rows, open(os.path.join(RESULTS, 'probe_deathline.json'),
                   'w', encoding='utf-8'), indent=1)
 

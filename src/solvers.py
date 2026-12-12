@@ -9,6 +9,10 @@ import os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)          # gated.py, notears_linear.py live here
+for _p in (ROOT, HERE):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 THRS = [1e-6, 1e-4, 1e-3, 1e-2, 0.05, 0.1, 0.2, 0.3]
 

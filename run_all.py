@@ -5,6 +5,7 @@
     python run_all.py probes     re-run the cheap diagnostics (~30 min)
     python run_all.py stage1     re-run the dimension study (~3 h)
     python run_all.py full       re-run the 33-cohort sweep (~6 h on 8 workers)
+    python run_all.py paired     re-fit the four paired arms (~4 h)
     python run_all.py figures    redraw Figures 1 and 2
 
 The default is deliberately the light one.  Every number quoted in the paper is
@@ -105,6 +106,21 @@ def load(name):
 def med(xs):
     xs = [x for x in xs if x is not None]
     return st.median(xs) if xs else float('nan')
+
+
+def _split(xs):
+    """(wins, losses); ties carry no information in an exact sign test."""
+    return sum(1 for x in xs if x > 0), sum(1 for x in xs if x < 0)
+
+
+def _sign_p(w, l):
+    """Two-sided exact binomial p for w wins against l losses."""
+    from math import comb
+    n = w + l
+    if n == 0:
+        return 1.0
+    k = min(w, l)
+    return min(1.0, 2.0 * sum(comb(n, i) for i in range(k + 1)) / 2.0 ** n)
 
 
 def _shared(jac, na, nb):
@@ -245,6 +261,72 @@ def verify():
                  arms['gated_si_gate']['string_hits']
                  - arms['gated_si_nogate']['string_hits'], 1)
 
+    # ── Tables S18 and S19: the gate against the penalty, 24 cohorts ────────
+    # The main text's claim about the gate is a claim about two paired arms on
+    # the same panel, so it needs the per-cohort fits rather than a median of
+    # medians.  Section S18 argues that the gate moves the fit in the direction
+    # of the penalty -- edge count down in every cohort, reference count up by
+    # at most a few pairs -- and Section S19 repeats it at k = 20.
+    print('\n[5] paired arms at matched density (Tables S18 and S19)')
+    pa = load('paired_arms.json')
+    if pa:
+        C = (pa.get('cohorts') or {})
+        ref = [v['gate_on']['hits_k80'] - v['gate_off']['hits_k80']
+               for v in C.values()]
+        edg = [v['gate_on']['edges_at_0.3'] - v['gate_off']['edges_at_0.3']
+               for v in C.values()]
+        k20_off = [v['k20']['gate_off'] for v in C.values()]
+        k20_dbl = [v['k20']['gate_off_penalty_doubled'] for v in C.values()]
+        k20_on = [v['k20']['gate_on'] for v in C.values()]
+
+        c.eq('cohorts in the paired comparison', len(C), 24)
+        c.eq('S18 reference pairs: rises', sum(1 for x in ref if x > 0), 12)
+        c.eq('S18 reference pairs: unchanged', sum(1 for x in ref if x == 0), 9)
+        c.eq('S18 reference pairs: falls', sum(1 for x in ref if x < 0), 3)
+        c.eq('S18 reference pairs: median', med(ref), 0.5)
+        c.eq('S18 reference pairs: largest gain', max(ref), 5)
+        c.eq('S18 edges: cohorts where they fall', sum(1 for x in edg if x < 0), 24)
+        c.eq('S18 edges: median change', round(med(edg)), -9)
+        c.eq('S18 edges: largest fall', min(edg), -19)
+        c.eq('S18 edges: smallest fall', max(edg), -2)
+        c.eq('S18 column median, gate on', med([v['gate_on']['hits_k80']
+                                                for v in C.values()]), 15.5)
+        c.eq('S18 column median, doubled', med([v['gate_off_penalty_doubled']['hits_k80']
+                                                for v in C.values()]), 16.5)
+        c.eq('S18 column median, gate off', med([v['gate_off']['hits_k80']
+                                                for v in C.values()]), 14.5)
+        c.eq('S18 edge median, gate on', med([v['gate_on']['edges_at_0.3']
+                                              for v in C.values()]), 43)
+        c.eq('S18 edge median, gate off', med([v['gate_off']['edges_at_0.3']
+                                               for v in C.values()]), 51)
+        # The paper quotes the median of the paired difference, not the
+        # difference of the two column medians; the two differ by design.
+        c.eq('S18 median paired edge gap', round(med([v['gate_off']['edges_at_0.3']
+                                                      - v['gate_on']['edges_at_0.3']
+                                                      for v in C.values()])), 9)
+        c.eq('S18 column-median gap', 51 - 43, 8)
+
+        d20 = [b - a for a, b in zip(k20_off, k20_dbl)]
+        dg = [o - b for b, o in zip(k20_dbl, k20_on)]
+        d80 = [v['gate_off_penalty_doubled']['hits_k80'] - v['gate_off']['hits_k80']
+               for v in C.values()]
+        canon = [o - a for a, o in zip(k20_off, k20_on)]
+        c.eq('S19 delta20: gain', sum(1 for x in d20 if x > 0), 9)
+        c.eq('S19 delta20: loss', sum(1 for x in d20 if x < 0), 12)
+        c.eq('S19 delta20: median', med(d20), -0.5)
+        c.eq('S19 delta-g: gain', sum(1 for x in dg if x > 0), 2)
+        c.eq('S19 delta-g: loss', sum(1 for x in dg if x < 0), 4)
+        c.eq('S19 delta-g: level', sum(1 for x in dg if x == 0), 18)
+        c.eq('S19 delta80: gain', sum(1 for x in d80 if x > 0), 12)
+        c.eq('S19 delta80: loss', sum(1 for x in d80 if x < 0), 5)
+        c.eq('S19 delta80: median', med(d80), 0.5)
+        c.eq('S19 gate vs published penalty: gain',
+             sum(1 for x in canon if x > 0), 7)
+        c.eq('S19 gate vs published penalty: loss',
+             sum(1 for x in canon if x < 0), 11)
+        c.eq('S19 gate vs published penalty: p', round(_sign_p(*_split(canon)), 2), 0.48)
+        c.eq('S19 gate vs doubled penalty: p', round(_sign_p(*_split(dg)), 2), 0.69)
+
     print('\n' + '-' * 74)
     print('%d checks, %d failed' % (c.n, c.bad))
     if c.bad:
@@ -295,6 +377,12 @@ def main():
             sys.exit(1)
         print('Set SCALE_WORKERS to change the worker count (default 8).')
         sys.exit(run('run_scale_par.py'))
+    if arg == 'paired':
+        if not _has_data():
+            sys.exit(1)
+        print('24 cohorts serially (~4 h).  Fan out with:')
+        print('    python src/probe_paired_arms.py --shard i/n')
+        sys.exit(run('probe_paired_arms.py'))
     if arg == 'figures':
         ok = run('gen_figs.py', 'fig1')
         ok |= run('gen_figs.py', 'fig2')
