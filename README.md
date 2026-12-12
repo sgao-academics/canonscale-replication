@@ -1,4 +1,4 @@
-# Differentiable causal discovery in cancer transcriptomes is not scale equivariant
+# CanonScale: scale-equivariant causal discovery in tumour transcriptomes
 
 Replication package for the manuscript submitted to *Bioinformatics*.
 
